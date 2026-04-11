@@ -49,6 +49,23 @@ bot.setMyCommands([
 const users = new Map();
 const FORMATS = ['DOC','DOCX','PDF','PPT','PPTX','XLS','XLSX','JPG','PNG','WEBP','MP4','MP3','TXT'];
 
+const FORMAT_INFO = {
+    'doc':  '📝 Word hujjati — Microsoft Word ilovasida ochiladi va tahrir qilinadi.',
+    'docx': '📝 Word hujjati — Word yoki Google Docs da ochiladi.',
+    'pdf':  '📄 PDF — Barcha qurilmalarda bir xil ko\'rinadigan fayl. Adobe Reader da ochiladi.',
+    'ppt':  '📊 PowerPoint taqdimot — Slaydlar ko\'rsatish uchun ishlatiladi.',
+    'pptx': '📊 PowerPoint taqdimoti — Google Slides da ham ochiladi.',
+    'xls':  '📈 Excel jadval — Raqamlar va jadvallar bilan ishlash uchun.',
+    'xlsx': '📈 Excel jadval — Google Sheets da ham ochiladi.',
+    'jpg':  '🖼️ JPG rasm — Keng tarqalgan rasm formati. Har qanday qurilmada ko\'rinadi.',
+    'jpeg': '🖼️ JPEG rasm — JPG bilan bir xil, keng tarqalgan format.',
+    'png':  '🖼️ PNG rasm — Sifatli rasm, shaffof fon qo\'llab-quvvatlaydi.',
+    'webp': '🖼️ WEBP rasm — Kichik hajmli zamonaviy format. Brauzerlar uchun ideal.',
+    'mp4':  '🎬 MP4 video — Barcha qurilmalarda ishlaydigan video format.',
+    'mp3':  '🎵 MP3 audio — Har qanday musiqa pleerida ishlaydigan format.',
+    'txt':  '📃 Matn fayli — Notepad va har qanday matn muharririda ochiladi.',
+};
+
 function getFormatsKeyboard(action) {
     const buttons = FORMATS.map(f => ({ text: f, callback_data: `${action}_${f.toLowerCase()}` }));
     const rows = [];
@@ -201,8 +218,9 @@ async function doConvert(chatId, user, fileId, fileName) {
                     try { buf = await sharp(buf).toFormat(toType).toBuffer(); }
                     catch(e) { console.log('Sharp xatosi:', e.message); }
                 }
+                const formatDesc = FORMAT_INFO[toType] || `📁 ${toType.toUpperCase()} formatidagi faylingiz tayyor!`;
                 await bot.sendDocument(chatId, buf,
-                    { caption: `✅ *${newName}* tayyor!`, parse_mode: 'Markdown' },
+                    { caption: `✅ *${newName}* tayyor!\n\n${formatDesc}`, parse_mode: 'Markdown' },
                     { filename: newName, contentType: 'application/octet-stream' }
                 );
                 await bot.sendMessage(chatId, '🎉 Bajarildi! Yana nima qilsam bo\'ladi?', { reply_markup: MAIN_MENU });
